@@ -71,4 +71,21 @@ router.put('/rename', async (req, res)=>{
 		res.status(500).json({ error: 'Internal Server Error' });
 	}
 });
+
+router.put('/tokens', async (req, res)=>{
+	try {
+		const user = await Account.getUser(req.body.username);
+		if (!user) return res.status(404).json({ error: 'User not found' });
+
+		user.githubGist = req.body.githubGist;
+
+		await user.save();
+
+		res.json(true);
+	} catch (err) {
+		console.error(err);
+		res.status(500).json({ error: 'Internal Server Error' });
+	}
+});
+
 export default router;

@@ -134,6 +134,24 @@ const AccountActions = {
 		const domain = window.domain === '.local.naturalcrit.com' ? 'localhost' : window.domain;
 		document.cookie = `nc_session=; expires=Thu, 01 Jan 1970 00:00:01 GMT; samesite=lax; domain=${domain}`;
 	},
+
+	async updateToken(tokenBundle) {
+		console.log('attempting to update tokens');
+
+		try {
+
+			const res = await fetch('/tokens', {
+				method  : 'PUT',
+				headers : { 'Content-Type': 'application/json' },
+				body    : JSON.stringify(tokenBundle)
+			});
+
+			if (!res.ok) throw await res.text();
+		} catch (err) {
+			return Promise.reject(err);
+		};
+
+	},
 };
 
 export default AccountActions;

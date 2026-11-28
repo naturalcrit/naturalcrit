@@ -13,12 +13,12 @@ const AccountSchema = mongoose.Schema({
 	googleId           : String,
 	googleAccessToken  : String,
 	googleRefreshToken : String,
+	githubGist : String,
 }, { versionKey: false });
 
 AccountSchema.pre('save', async function () {
 	try {
 		const account = this;
-		console.log(account);
 		if (account.isModified('password')) {
 			const salt = await bcrypt.genSalt(SALT_WORK_FACTOR);
 			account.password = await bcrypt.hash(account.password, salt);
