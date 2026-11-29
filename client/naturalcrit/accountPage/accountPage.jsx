@@ -3,13 +3,39 @@ import React, { useState } from 'react';
 import AccountActions from '../account.actions.js';
 import NaturalCritIcon from '../../assets/svg/naturalcritLogo.jsx';
 import AuthForm from '../loginPage/authForm.jsx';
+import TokenForm from './tokenForm.jsx';
 
 import './accountPage.less';
 
 const AccountPage = (props)=>{
 	const [showRenameForm, setShowRenameForm] = useState(false);
+	const [showStorageTokensForm, setShowStorageTokensForm] = useState(false);
 	const [processing, setProcessing] = useState(false);
 	const [errors, setErrors] = useState(null);
+
+	const handleStorage = async(tokenType = null, token)=>{
+		setProcessing(true);
+		setErrors(null);
+		const updatedTokenBundle = {
+			username : props.user.username,
+		};
+
+		if (tokenType) {
+			updatedTokenBundle[tokenType] = token !== '' ? token : null;
+		}
+
+		try {
+			await AccountActions.updateToken(updatedTokenBundle);
+			setProcessing(false);
+			setErrors(null);
+		} catch (err) {
+			console.log(err);
+			localStorage.setItem('errors', JSON.stringify(err));
+			setProcessing(false);
+			setErrors(err);
+			throw err; // rethrow so TokenForm knows it failed
+		}
+	};
 
 	const  handleRename = async (newUsername, password)=>{
 		const regex = /^(?!.*@).{3,}$/;
@@ -60,9 +86,13 @@ const AccountPage = (props)=>{
 			<button className='rename' onClick={()=>setShowRenameForm(!showRenameForm)}>
 				{showRenameForm ? 'Cancel rename' : 'Change my username' }
 			</button>
+			<button className='storage' onClick={()=>setShowStorageTokensForm(!showStorageTokensForm)}>
+				{showStorageTokensForm ? 'Close' : 'Update Storage Tokens' }
+			</button>
 			<br />
 			<br />
-			{showRenameForm && <AuthForm actionType='rename' onSubmit={handleRename} />}
+			{showRenameForm && <AuthForm actionType='rename' onSubmit={handleRename}/>}
+			{showStorageTokensForm && <TokenForm actionType onSubmit={handleStorage}  user={props.user}  />}
 			<small>Upcoming features will include account deletion.</small>
 		</div>
 	</div>;
