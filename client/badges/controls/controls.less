@@ -1,13 +1,127 @@
 .controls {
-	width: 500px;
+	columns: 2;
+	width: 900px;
+
+	fieldset {
+		padding: 10px;
+		padding-top: 5px;
+		background: var(--bg-clr);
+		border: 4px double var(--input-placeholder-clr);
+		border-radius: 10px;
+		corner-shape: square scoop scoop scoop;
+		break-inside: avoid;
+
+		&:not(:first-child) {
+			margin-top: 10px;
+		}
+
+		.field {
+			padding-left: 5px;
+		}
+
+		legend {
+			position: relative;
+			padding: 10px 15px;
+			font-size: 20px;
+			font-weight: 800;
+			background-color: inherit;
+			border-radius: 5px;
+			corner-shape: scoop;
+
+			&::before {
+				position: absolute;
+				top: 3px;
+				left: 50%;
+				width: calc(100% + 22px);
+				height: calc(100% + 22px);
+				content: '';
+				border: 4px double var(--input-placeholder-clr);
+				border-radius: 15px;
+				corner-shape: notch;
+				clip-path: inset(10px 15px 50% 15px);
+				translate: -50% 0;
+			}
+
+			&::after {
+				position: absolute;
+				top: 0px;
+				left: 0;
+				box-sizing: border-box;
+				width: 100%;
+				height: 100%;
+				content: '';
+				border: 4px double var(--input-placeholder-clr);
+				border-radius: 5px;
+				corner-shape: scoop;
+				clip-path: inset(0 0 55% 0);
+			}
+		}
+
+		small {
+			display: block;
+			padding-left: 80px;
+			margin-bottom: 10px;
+		}
+	}
 
 	.field {
-		display: flex;
-		margin-bottom: 10px;
+		display: grid;
+		grid-template-columns: 130px 1fr;
+		gap: 10px;
+		align-items: center;
+		margin-bottom: 5px;
+
+		&.description {
+			align-items: start;
+		}
+
+		.iconGrid {
+			display: grid;
+			flex-grow: 1;
+			grid-template-columns: repeat(5, 1fr);
+			gap: 8px;
+			height: 200px;
+			padding: 4px;
+			margin-bottom: 10px;
+			overflow-y: auto;
+		}
+
+		.iconOption {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			aspect-ratio: 1;
+			padding: 1px;
+			margin: 0;
+			cursor: pointer;
+			background: var(--input-bg);
+			border: 1px solid var(--input-placeholder-clr);
+			border-radius: 6px;
+			transition: border-color 0.2s, background-color 0.2s;
+			
+
+			img {
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
+				translate: 0 5px;
+			}
+			
+
+			&:hover {
+				background-color: var(--input-bg-hover);
+				border-color: var(--p-clr);
+				filter:none;
+			}
+
+			&.selected {
+				background-color: var(--input-bg);
+				border: 2px solid var(--accent-color);
+			}
+		}
 
 		label {
-			vertical-align: top;
-			width: 70px;
+			min-width: 70px;
 			font-size: 0.8em;
 			font-weight: 800;
 		}
@@ -17,37 +131,47 @@
 			flex-grow: 1;
 		}
 
+		input[type='text'] {
+			height: 1.5em;
+			padding: 4px;
+		}
+		input[type='range'] {
+			height: 1.5em;
+		}
 		textarea.value,
 		input.value {
-			padding: 4px;
 			font-family: 'Open Sans';
 			font-size: 1em;
-			max-width:420px;
-			max-height:270px;
 		}
 
-		&.svg {
+		textarea {
+			min-height: 2em;
+			max-height: 7lh;
+			padding: 4px;
+			resize: vertical;
+		}
 
+		.svg {
 			.dropZone {
-				margin-left: -1px;
 				padding: 20px 10px;
+				margin-left: -1px;
 				font-size: 0.8em;
 				font-weight: 800;
 				text-align: center;
-				border: 1px #999 dashed;
+				border: 1px #999999 dashed;
 				border-width: 8px;
 
 				i {
 					font-size: 3em;
-					color: #999
+					color: #999999;
 				}
 
 				&.hover {
-					background-color: #ddd;
+					background-color: #dddddd;
 				}
 			}
 
-			.value>p {
+			.value > p {
 				margin-top: 10px;
 				font-size: 0.7em;
 			}
@@ -57,4 +181,46 @@
 			}
 		}
 	}
+
+	.field.tabs {
+		display: flex;
+		flex-direction: column;
+
+		.switchView {
+			display: flex;
+			justify-content: space-evenly;
+			width: 100%;
+			height: 30px;
+			border-bottom: 1px solid;
+
+			button {
+				width: 100%;
+				height: 100%;
+				padding: 0;
+				margin: 0;
+				font-family: inherit;
+				font-size: 10px;
+				font-weight: 900;
+				color: var(--text-clr);
+				background: unset;
+				transition: background-color 0.2s;
+
+				&:first-child {
+					border-right: 1px solid;
+				}
+
+				&.selected {
+					background-color: #aaaaaa;
+				}
+
+				&:hover {
+					background-color: #666;
+				}
+			}
+		}
+	}
+}
+
+.theme-dark .iconOption img {
+	filter:invert(0.9);
 }

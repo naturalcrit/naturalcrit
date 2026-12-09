@@ -1,11 +1,10 @@
 import React from 'react';
-import _ from 'lodash';
-import cx from 'classnames';
 
 import NaturalCritIcon from '../../assets/svg/naturalcritLogo.jsx';
 import HomebrewIcon from '../../assets/svg/homebrew_svg.jsx';
 import TPKIcon from '../../assets/svg/tpk_svg.jsx';
 import BadgeIcon from '../../assets/svg/badge_svg.jsx';
+import TownGenIcon from '../../assets/svg/townGeneratorLogo.jsx';
 
 import './homePage.less';
 
@@ -37,6 +36,24 @@ const defaultTools = [
 		show : false,
 		beta : true,
 	},
+	{
+		id   : 'APItoHB',
+		path : 'https://g-ambatte.github.io/APItoHB/',
+		name : 'API to HB',
+		icon : <TPKIcon />,
+		desc : 'Get D&D\'s SRD in homebrewery format!',
+		show : false,
+		beta : true,
+	},
+	{
+		id   : 'townGenerator',
+		path : 'https://5e-cleric.github.io/townGenerator/?',
+		name : 'Town Generator',
+		icon : <TownGenIcon />,
+		desc : 'Generate town maps!',
+		show : false,
+		beta : true,
+	}
 ];
 
 const HomePage = ({ tools = defaultTools })=>{
@@ -44,7 +61,7 @@ const HomePage = ({ tools = defaultTools })=>{
 		if (!tool.show) return null;
 
 		return (
-			<a href={tool.path} className={cx('tool', tool.id, { beta: tool.beta })} key={tool.id}>
+			<a href={tool.path} className={`tool ${tool.id}${tool.beta ? ' beta' : ''}`} key={tool.id}>
 				<div className='content'>
 					{tool.icon}
 					<h2>{tool.name}</h2>
@@ -55,12 +72,12 @@ const HomePage = ({ tools = defaultTools })=>{
 	};
 
 	return (
-		<div className='homePage'>
+		<div className='page homePage'>
 			<div className='top'>
 				<NaturalCritIcon />
 				<p>Top-tier tools for the discerning DM</p>
 			</div>
-			<div className='tools'>{_.map(tools, renderTool)}</div>
+			<div className='tools'>{tools.map(renderTool)}</div>
 		</div>
 	);
 };
