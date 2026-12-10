@@ -77,7 +77,7 @@ router.delete('/delete', async (req, res) => {
 		const { username } = req.body;
 		const user = await Account.getUser(username);
 		if (!user) return res.status(404).json({ error: 'User not found' });
-		await user.remove();
+		await user.deleteOne();
 
 		res.json(true);
 	} catch (err) {

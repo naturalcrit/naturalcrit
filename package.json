@@ -42,7 +42,8 @@
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0",
 		"react-router": "^7.9.6",
-		"stylelint-config-recess-order": "^7.9.0"
+		"stylelint-config-recess-order": "^7.9.0",
+		"superagent": "^10.4.2"
 	},
 	"devDependencies": {
 		"eslint": "^9.7",

@@ -41,16 +41,20 @@ const AccountPage = (props) => {
 	const handleDelete = (username, password) => {
 		if (!confirm('Are you sure you want to delete your account?')) return Promise.reject('User canceled delete');
 
-		this.setState({ processing: true, errors: null });
+		setProcessing(true);
+		setErrors(null);
 
 		return AccountActions.delete(username, password)
 			.then(() => {
-				this.setState({ processing: false, errors: null, showDeleteForm: false });
+				setProcessing(false);
+				setErrors(null);
+				setShowDeleteForm(false);
 			})
 			.catch((err) => {
 				console.log(err);
 				localStorage.setItem('errors', JSON.stringify(err)); // Store error in localStorage
-				this.setState({ processing: false, errors: err });
+				setProcessing(false);
+				setErrors(err);
 				return Promise.reject(err);
 			});
 	};
@@ -88,7 +92,7 @@ const AccountPage = (props) => {
 				{showDeleteForm && (
 					<div>
 						<h3>You need to relogin to delete your account</h3>
-						<AuthForm actionType='login' onSubmit={handleDelete} />
+						<AuthForm actionType='login' buttonText='Delete' onSubmit={handleDelete} />
 					</div>
 				)}
 				<small>Upcoming features will include account deletion.</small>

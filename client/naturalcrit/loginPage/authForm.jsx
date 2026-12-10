@@ -3,7 +3,7 @@ import AccountActions from '../account.actions';
 
 import './authForm.less';
 
-const AuthForm = ({ onSubmit = ()=>Promise.resolve(), user = null, actionType = 'login' })=>{
+const AuthForm = ({ onSubmit = ()=>Promise.resolve(), user = null, actionType = 'login', buttonText})=>{
 	const [visible, setVisible] = useState(false);
 	const [username, setUsername] = useState(user?.username || '');
 	const [password, setPassword] = useState('');
@@ -91,15 +91,15 @@ const AuthForm = ({ onSubmit = ()=>Promise.resolve(), user = null, actionType = 
 			icon = 'fa-spinner fa-spin';
 		} else if (actionType === 'login') {
 			className = 'login';
-			text = 'login';
+			text = buttonText || 'login';
 			icon = 'fa-sign-in';
 		} else if (actionType === 'signup') {
 			className = 'signup';
-			text = 'signup';
+			text =  buttonText ||'signup';
 			icon = 'fa-user-plus';
 		} else if (actionType === 'rename') {
 			className = 'rename';
-			text = 'rename';
+			text =  buttonText || 'rename';
 			icon = 'fa-user-plus';
 		}
 

@@ -1,3 +1,4 @@
+import request from 'superagent';
 
 const AccountActions = {
 	async login(user, pass) {
