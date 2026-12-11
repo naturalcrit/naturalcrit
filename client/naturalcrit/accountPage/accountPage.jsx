@@ -82,4 +82,5 @@ const AccountPage = ({ user })=>{
 		</div>
 	</div>;
 };
+
 export default AccountPage;
