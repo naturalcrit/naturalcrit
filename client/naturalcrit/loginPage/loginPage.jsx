@@ -13,13 +13,8 @@ const RedirectLocation = 'NC-REDIRECT-URL';
 // function, and the `/link` route. Don't ask me why, i'm the front end guy. This should be fixed by someone who understands the whole shebang.
 // - 5e-Cleric
 
-
 const LoginPage = ({ redirect = '', user = null })=>{
 	const [view, setView] = useState('login'); // 'login' or 'signup'
-	const [redirecting, setRedirecting] = useState(false);
-	const [processing, setProcessing] = useState(false);
-	const [errors, setErrors] = useState(null);
-
 	const onlySignedWithGoogle = !user?.username && user?.googleId;
 
 	useEffect(()=>{
@@ -31,27 +26,20 @@ const LoginPage = ({ redirect = '', user = null })=>{
 	}, [redirect]);
 
 	const redirectTo = ()=>{
-		setRedirecting(true);
-		if (!redirect) return (window.location = '/');
-		window.location = redirect;
+		window.location.href = redirect || '/';
 	};
-	const handleLoginSignup = async (username, password, action)=>{
-		try {
-			const doAction = action === 'login'? AccountActions.login : AccountActions.signup;
-
-			await doAction(username, password);
-
-			if (onlySignedWithGoogle) {
-				await AccountActions.linkGoogle(username, password, user);
-			}
-
-			redirectTo();
-		} catch (err) {
-			console.log(err);
-			setProcessing(false);
-			setErrors(err);
-			throw err;
+	const handleLoginSignup = async (username, password)=>{
+		if (view === 'login') {
+			await AccountActions.login(username, password);
+		} else {
+			await AccountActions.signup(username, password);
 		}
+
+		if (onlySignedWithGoogle) {
+			await AccountActions.linkGoogle(username, password, user);
+		}
+
+		redirectTo();
 	};
 
 	const linkGoogle = ()=>{
@@ -61,7 +49,7 @@ const LoginPage = ({ redirect = '', user = null })=>{
 					`You are currently logged in as ${user.username}. ` +
 						`Do you want to link this user to a Google account? ` +
 						`This will allow you to access the Homebrewery with your ` +
-						`Google account and back up your files to Google Drive.`
+						`Google account and back up your files to Google Drive.`,
 				)
 			)
 				return;
@@ -126,11 +114,14 @@ const LoginPage = ({ redirect = '', user = null })=>{
 						<i className='fa fa-user-plus' /> Signup
 					</div>
 				</div>
-				<AuthForm actionType={view} onSubmit={handleLoginSignup} />
+				<AuthForm
+					onSubmit={handleLoginSignup}
+					onCheckUsername={view === 'signup' ? AccountActions.checkUsername : null}
+					buttonText={view === 'login' ? 'Login' : 'Signup'}
+				/>
 				<div className='divider'>⎯⎯ OR ⎯⎯</div>
 				<button className='google' onClick={linkGoogle}></button>
 			</div>
-
 			<br />
 			<br />
 			<br />

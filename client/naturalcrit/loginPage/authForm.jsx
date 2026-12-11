@@ -1,122 +1,106 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import AccountActions from '../account.actions';
+import React, { useEffect, useRef, useState } from 'react';
 
 import './authForm.less';
 
-const AuthForm = ({ onSubmit = ()=>Promise.resolve(), user = null, actionType = 'login' })=>{
-	const [visible, setVisible] = useState(false);
+const AuthForm = ({ onSubmit = async () => {}, onCheckUsername, user = null, buttonText = 'Submit' }) => {
 	const [username, setUsername] = useState(user?.username || '');
 	const [password, setPassword] = useState('');
+	const [visible, setVisible] = useState(false);
 	const [processing, setProcessing] = useState(false);
 	const [checkingUsername, setCheckingUsername] = useState(false);
 	const [usernameExists, setUsernameExists] = useState(false);
 	const [errors, setErrors] = useState(null);
 
-	useEffect(()=>{
-		const handleKeyDown = (e)=>{
-			if (e.code === 'Enter') handleSubmit();
-		};
-		document.addEventListener('keydown', handleKeyDown);
-		return ()=>document.removeEventListener('keydown', handleKeyDown);
-	});
-
 	const debounceRef = useRef(null);
+	const requestRef = useRef(0);
 
-	const checkUsername = useCallback(()=>{
-		if (!username) return;
+	useEffect(() => {
+		if (!onCheckUsername || !username.trim()) {
+			setCheckingUsername(false);
+			setUsernameExists(false);
+			return;
+		}
+		const requestId = ++requestRef.current;
 
 		setCheckingUsername(true);
+		setUsernameExists(false);
 
 		clearTimeout(debounceRef.current);
-		debounceRef.current = setTimeout(()=>{
-			AccountActions.checkUsername(username).then((doesExist)=>{
-				setUsernameExists(!!doesExist);
-				setCheckingUsername(false);
-			});
-		}, 1000);
-	}, [username]);
 
-	useEffect(()=>{
-		if (actionType !== 'login') checkUsername();
-	}, [username, actionType, checkUsername]);
+		debounceRef.current = setTimeout(async () => {
+			try {
+				const exists = await onCheckUsername(username.trim());
 
-	const isValid = ()=>{
-		if (processing) return false;
-		if (actionType === 'login') return username && password;
-		if (actionType === 'signup' || actionType === 'rename') return username && password && !usernameExists;
+				if (requestId === requestRef.current) {
+					setUsernameExists(!!exists);
+				}
+			} catch (err) {
+				if (requestId === requestRef.current) {
+					setErrors(err);
+				}
+			} finally {
+				if (requestId === requestRef.current) {
+					setCheckingUsername(false);
+				}
+			}
+		}, 500);
 
-		return false;
-	};
+		return () => {
+			clearTimeout(debounceRef.current);
+			requestRef.current++;
+		};
+	}, [username, onCheckUsername]);
 
-	const handleSubmit = ()=>{
-		if (!isValid()) return;
+	const isValid = !!username.trim() && !!password && !processing && !checkingUsername && (!onCheckUsername || !usernameExists);
+
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		if (!isValid) return;
 
 		setProcessing(true);
 		setErrors(null);
 
-		onSubmit(username, password, actionType)
-			.then(()=>{
-				setProcessing(false);
-				setErrors(null);
-			})
-			.catch((err)=>{
-				console.error(err);
-				setProcessing(false);
-				setErrors(err);
-			});
+		try {
+			await onSubmit(username.trim(), password);
+		} catch (err) {
+			console.error(err);
+			setErrors(err);
+		} finally {
+			setProcessing(false);
+		}
 	};
 
-	const renderErrors = ()=>(errors ? <div className='errors'>{errors.msg || 'Something went wrong'}</div> : null);
-
-	const renderUsernameValidation = ()=>{
-		if (actionType === 'login') return null;
-		if (!username) return null;
-
-		let icon;
-		if (checkingUsername) icon = <i className='fa fa-spinner fa-spin' />;
-		else if (usernameExists) icon = <i className='fa fa-times red' />;
-		else icon = <i className='fa fa-check green' />;
-
-		return <div className='control'>{icon}</div>;
+	const renderUsernameStatus = () => {
+		if (checkingUsername) return <i className='fa fa-spinner fa-spin' />;
+		if (usernameExists) return <i className='fa fa-times red' />;
+		return <i className='fa fa-check green' />;
 	};
 
-	const renderButton = ()=>{
-		let className = '';
-		let text = '';
-		let icon = '';
+	const renderButton = () => {
+		let buttonClass = 'action';
+		let buttonLabel = buttonText;
+		let buttonIcon = '';
 
 		if (processing) {
-			className = 'processing';
-			text = 'processing';
-			icon = 'fa-spinner fa-spin';
-		} else if (actionType === 'login') {
-			className = 'login';
-			text = 'login';
-			icon = 'fa-sign-in';
-		} else if (actionType === 'signup') {
-			className = 'signup';
-			text = 'signup';
-			icon = 'fa-user-plus';
-		} else if (actionType === 'rename') {
-			className = 'rename';
-			text = 'rename';
-			icon = 'fa-user-plus';
+			buttonClass += ' processing';
+			buttonLabel = 'Processing...';
+			buttonIcon = 'fa-spinner fa-spin';
 		}
 
 		return (
-			<button className={`action ${className}`} disabled={!isValid()} onClick={handleSubmit}>
-				<i className={`fa ${icon}`} />
-				{text}
+			<button type='submit' className={buttonClass} disabled={!isValid}>
+				{buttonIcon && <i className={`fa ${buttonIcon}`} />}
+				{buttonLabel}
 			</button>
 		);
 	};
 
 	return (
-		<div className={`authForm ${actionType}`}>
+		<form className='authForm' onSubmit={handleSubmit}>
 			<label className='field user'>
 				Username
-				<input type='text' value={username} onChange={(e)=>setUsername(e.target.value)} />
-				{renderUsernameValidation()}
+				<input type='text' value={username} onChange={(e) => setUsername(e.target.value)} autoComplete='username' />
+				{onCheckUsername && username.trim() && <div className='control'>{renderUsernameStatus()}</div>}
 			</label>
 
 			<label className='field password'>
@@ -124,16 +108,29 @@ const AuthForm = ({ onSubmit = ()=>Promise.resolve(), user = null, actionType = 
 				<input
 					type={visible ? 'text' : 'password'}
 					value={password}
-					onChange={(e)=>setPassword(e.target.value)}
+					onChange={(e) => setPassword(e.target.value)}
+					autoComplete='current-password'
 				/>
-				<div className='control' onClick={()=>setVisible(!visible)}>
-					<i className={`fa${visible ? ' fa-eye-slash' : ' fa-eye'}`} />
+				<div
+					className='control'
+					onClick={() => setVisible(!visible)}
+					role='button'
+					tabIndex={0}
+					aria-label={visible ? 'Hide password' : 'Show password'}
+					onKeyDown={(e) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							setVisible(!visible);
+						}
+					}}>
+					<i className={`fa ${visible ? 'fa-eye-slash' : 'fa-eye'}`} />
 				</div>
 			</label>
 
-			{renderErrors()}
+			{errors && <div className='errors'>{errors.msg || 'Something went wrong'}</div>}
+
 			{renderButton()}
-		</div>
+		</form>
 	);
 };
 

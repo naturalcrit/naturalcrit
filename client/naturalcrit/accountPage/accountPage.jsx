@@ -6,66 +6,49 @@ import AuthForm from '../loginPage/authForm.jsx';
 
 import './accountPage.less';
 
-const AccountPage = (props)=>{
+const AccountPage = ({ user })=>{
 	const [showRenameForm, setShowRenameForm] = useState(false);
-	const [processing, setProcessing] = useState(false);
-	const [errors, setErrors] = useState(null);
 
-	const  handleRename = async (newUsername, password)=>{
+	const handleRename = async (newUsername, password)=>{
 		const regex = /^(?!.*@).{3,}$/;
 
 		if (!regex.test(newUsername)) {
-			setProcessing(false);
-			setErrors({ msg: 'Username must be at least 3 characters long and not include @!?.' });
-			throw new Error('Invalid username');
+			throw new Error('Username must be at least 3 characters long and not include @!?.');
 		}
-		if (!confirm('Are you sure you want to rename your account?')) throw new Error('User canceled rename');
+		if (!confirm('Are you sure you want to rename your account?')) {
+			return;
+		}
+		await AccountActions.rename(user.username, newUsername, password);
+		setShowRenameForm(false);
+	};
 
-		setProcessing(true);
-		setErrors(null);
-		try {
-			await AccountActions.rename(props.user.username, newUsername, password);
-			setProcessing(false);
-			setErrors(null);
-			setShowRenameForm(false);
-		} catch (err) {
-			console.log(err);
-			localStorage.setItem('errors', JSON.stringify(err));
-			setProcessing(false);
-			setErrors(err);
-			throw err; // rethrow so AuthForm knows it failed
-		}
+	const handleLogout = ()=>{
+		if (!confirm('Are you sure you want to log out?')) return;
+		AccountActions.removeSession();
+		window.location.href = '/';
 	};
 
 	return <div className='page accountPage'>
-		<NaturalCritIcon />
-		<div className='details'>
-			<h1>Account Page</h1>
-			<br />
-			<p>
-				<b>Username:</b> {props.user.username}
+			<NaturalCritIcon />
+			<div className='details'>
+				<h1>Account Page</h1>
 				<br />
-			</p>
-			<br />
-			<button
-				className='logout'
-				onClick={()=>{
-					if (confirm('Are you sure you want to log out?')) {
-						AccountActions.removeSession();
-						window.location = '/';
-					}
-				}}>
-						Log Out
-			</button>
-			<button className='rename' onClick={()=>setShowRenameForm(!showRenameForm)}>
-				{showRenameForm ? 'Cancel rename' : 'Change my username' }
-			</button>
-			<br />
-			<br />
-			{showRenameForm && <AuthForm actionType='rename' onSubmit={handleRename} />}
-			<small>Upcoming features will include account deletion.</small>
-		</div>
-	</div>;
+				<p>
+					<b>Username:</b> {user.username}
+				</p>
+				<br />
+				<button className='logout' onClick={handleLogout}>
+					Log Out
+				</button>
+				<button className='rename' onClick={()=>setShowRenameForm(!showRenameForm)}>
+					{showRenameForm ? 'Cancel rename' : 'Change my username'}
+				</button>
+				<br />
+				<br />
+				{showRenameForm && <AuthForm onSubmit={handleRename} onCheckUsername={AccountActions.checkUsername} buttonText='Rename account' />}
+				<small>Upcoming features will include account deletion.</small>
+			</div>
+		</div>;
 };
 
 export default AccountPage;
