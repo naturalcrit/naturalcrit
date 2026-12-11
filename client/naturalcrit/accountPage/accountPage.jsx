@@ -9,6 +9,7 @@ import './accountPage.less';
 const AccountPage = ({ user })=>{
 	const [showRenameForm, setShowRenameForm] = useState(false);
 	const [showDeleteForm, setShowDeleteForm] = useState(false);
+
 	const handleRename = async (newUsername, password)=>{
 		const regex = /^(?!.*@).{3,}$/;
 
@@ -28,19 +29,19 @@ const AccountPage = ({ user })=>{
 		window.location.href = '/';
 	};
 
-	const handleDelete = (username, password) => {
+	const handleDelete = (username, password)=>{
 		if (!confirm('Are you sure you want to delete your account?')) return Promise.reject('User canceled delete');
 
 		setProcessing(true);
 		setErrors(null);
 
 		return AccountActions.delete(username, password)
-			.then(() => {
+			.then(()=>{
 				setProcessing(false);
 				setErrors(null);
 				setShowDeleteForm(false);
 			})
-			.catch((err) => {
+			.catch((err)=>{
 				console.log(err);
 				localStorage.setItem('errors', JSON.stringify(err)); // Store error in localStorage
 				setProcessing(false);
@@ -49,39 +50,36 @@ const AccountPage = ({ user })=>{
 			});
 	};
 
-	return (
-		<div className='page accountPage'>
-			<NaturalCritIcon />
-			<div className='details'>
-				<h1>Account Page</h1>
-				<br />
-				<p>
-					<b>Username:</b> {props.user.username}
-					<br />
-				</p>
-				<br />
-				<button
-					className='logout'
-					onClick={handleLogout}>
+	return <div className='page accountPage'>
+		<NaturalCritIcon />
+		<div className='details'>
+			<h1>Account Page</h1>
+			<br />
+			<p>
+				<b>Username:</b> {user.username}
+			</p>
+			<br />
+			<button
+				className='logout'
+				onClick={handleLogout}>
 					Log Out
-				</button>
-				<button className='rename' onClick={() => setShowRenameForm(!showRenameForm)}>
-					{showRenameForm ? 'Cancel rename' : 'Change my username'}
-				</button>
-				<button className='delete red' onClick={()=> setShowDeleteForm(!showDeleteForm)}>
-					{showDeleteForm ? 'Cancel deletion' : 'Delete my account'}
-				</button>
-				<br />
-				<br />
-				{showRenameForm && <AuthForm onSubmit={handleRename} onCheckUsername={AccountActions.checkUsername} buttonText='Rename account' />}
-				{showDeleteForm && (
-					<div>
-						<h3>You need to relogin to delete your account</h3>
-						<AuthForm  buttonText='Delete account' onSubmit={handleDelete} />
-					</div>
-				)}
-			</div>
+			</button>
+			<button className='rename' onClick={()=>setShowRenameForm(!showRenameForm)}>
+				{showRenameForm ? 'Cancel rename' : 'Change my username'}
+			</button>
+			<button className='delete red' onClick={()=>setShowDeleteForm(!showDeleteForm)}>
+				{showDeleteForm ? 'Cancel deletion' : 'Delete my account'}
+			</button>
+			<br />
+			<br />
+			{showRenameForm && <AuthForm onSubmit={handleRename} onCheckUsername={AccountActions.checkUsername} buttonText='Rename account' />}
+			{showDeleteForm && (
+				<div>
+					<h3>You need to relogin to delete your account</h3>
+					<AuthForm  buttonText='Delete account' onSubmit={handleDelete} />
+				</div>
+			)}
 		</div>
-	);
+	</div>;
 };
 export default AccountPage;
