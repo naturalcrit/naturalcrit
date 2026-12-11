@@ -29,25 +29,13 @@ const AccountPage = ({ user })=>{
 		window.location.href = '/';
 	};
 
-	const handleDelete = (username, password)=>{
-		if (!confirm('Are you sure you want to delete your account?')) return Promise.reject('User canceled delete');
+	const handleDelete = async (username, password)=>{
+		if (!confirm('Are you sure you want to delete your account?')) return;
 
-		setProcessing(true);
-		setErrors(null);
+		await AccountActions.delete(username, password);
 
-		return AccountActions.delete(username, password)
-			.then(()=>{
-				setProcessing(false);
-				setErrors(null);
-				setShowDeleteForm(false);
-			})
-			.catch((err)=>{
-				console.log(err);
-				localStorage.setItem('errors', JSON.stringify(err)); // Store error in localStorage
-				setProcessing(false);
-				setErrors(err);
-				return Promise.reject(err);
-			});
+		setShowDeleteForm(false);
+		window.location.href = '/';
 	};
 
 	return <div className='page accountPage'>
