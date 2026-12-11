@@ -67,7 +67,7 @@ AccountSchema.methods.checkPassword = async function (candidatePassword) {
 	return bcrypt.compareSync(candidatePassword, this.password);
 };
 
-AccountSchema.methods.remove = async function() {
+AccountSchema.methods.removeUser = async function() {
     try {
         return await this.model('Account').deleteOne({ _id: this._id });
     } catch (err) {
