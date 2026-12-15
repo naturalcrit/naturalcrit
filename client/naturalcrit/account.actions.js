@@ -59,10 +59,6 @@ const AccountActions = {
 
 		await AccountActions.login(newUsername, password);
 
-		setTimeout(()=>{
-			window.location.reload();
-		}, 500);
-
 		const remoteRes = await fetch(
 			'https://homebrewery.naturalcrit.com/api/user/rename',
 			{
@@ -74,7 +70,10 @@ const AccountActions = {
 		);
 
 		if (!remoteRes.ok) throw await remoteRes.text();
-		return remoteRes.json();
+
+		const result = await remoteRes.json();
+		window.location.reload();
+		return result;
 	},
 
 	createSession(token) {
