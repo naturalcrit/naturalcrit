@@ -1,5 +1,8 @@
-import Account from './account.model.js';
-import express from 'express';
+import Account  from './account.model.js';
+import token    from './token.js';
+import passport from 'passport';
+import './passport_setup.js';
+import express  from 'express';
 const router = express.Router();
 
 router.post('/login', async (req, res)=>{
@@ -71,4 +74,33 @@ router.put('/rename', async (req, res)=>{
 		res.status(500).json({ error: 'Internal Server Error' });
 	}
 });
+
+// Google authentication route
+router.get('/auth/google',
+	passport.authenticate('google', {
+		session    : false, // No session should be maintained on the server.
+		scope      : ['profile', 'https://www.googleapis.com/auth/drive.file'], // Request user profile and Google Drive file access.
+		accessType : 'offline', // Ensures refresh token is provided.
+		prompt     : 'consent', // Forces user to select an account.
+	})
+);
+
+// Google authentication redirect route
+router.get('/auth/google/redirect',
+	passport.authenticate('google', { session: false }),
+	(req, res, next)=>{
+		if (!req.user.username)
+			return next();	// Stay on the page if we still need local sign-in
+
+		const jwt = token.generateAccessToken(req, res);
+		res.cookie('nc_session', jwt, {
+			maxAge   : 1000 * 60 * 60 * 24 * 365, // 1 year
+			path     : '/',
+			sameSite : 'lax',
+			domain   : process.env.NODE_ENV === 'production' ? '.naturalcrit.com' : 'localhost', // Set domain for the cookie.
+		});
+
+		res.redirect('/success');
+	}
+);
 export default router;
