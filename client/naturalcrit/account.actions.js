@@ -14,66 +14,46 @@ const AccountActions = {
 		return body;
 	},
 
-
 	async signup(user, pass) {
-		try {
-			const res = await fetch('/signup', {
-				method  : 'POST',
-				headers : { 'Content-Type': 'application/json' },
-				body    : JSON.stringify({ user, pass })
-			});
+		const res = await fetch('/signup', {
+			method  : 'POST',
+			headers : { 'Content-Type': 'application/json' },
+			body    : JSON.stringify({ user, pass })
+		});
 
-			if (!res.ok) {
-				const body = await res.json();
-				throw body;
-			}
+		const body = await res.json();
+		if (!res.ok) throw body;
 
-			const body = await res.json();
-			AccountActions.createSession(body);
-			return body;
-		} catch (err) {
-			throw err;
-		}
+		AccountActions.createSession(body);
+		return body;
 	},
 
 	async linkGoogle(username, pass, user) {
-		try {
-			const res = await fetch('/link', {
-				method  : 'POST',
-				headers : { 'Content-Type': 'application/json' },
-				body    : JSON.stringify({ username, pass, user })
-			});
+		const res = await fetch('/link', {
+			method  : 'POST',
+			headers : { 'Content-Type': 'application/json' },
+			body    : JSON.stringify({ username, pass, user })
+		});
 
-			if (!res.ok) {
-				const body = await res.json();
-				throw body;
-			}
+		const body = await res.json();
+		if (!res.ok) throw body;
 
-			const body = await res.json();
-			AccountActions.createSession(body);
-			return body;
-		} catch (err) {
-			throw err;
-		}
+		AccountActions.createSession(body);
+		return body;
 	},
+
 	validateUsername(username) {
 		const regex = /^(?!.*@).{3,}$/;
 		return regex.test(username);
 	},
 
  	async checkUsername(username) {
-		try {
-			const res = await fetch(`/user_exists/${username}`);
+		const res = await fetch(`/user_exists/${username}`);
 
-			if (!res.ok) {
-				const body = await res.json();
-				throw body;
-			}
-
-			return res.json();
-		} catch (err) {
-			throw err;
-		}
+		const body = await res.json();
+		if (!res.ok) throw body;
+		
+		return body;
 	},
 
 	async rename(username, newUsername, password) {
