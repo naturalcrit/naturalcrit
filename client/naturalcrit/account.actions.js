@@ -59,10 +59,6 @@ const AccountActions = {
 
 		await AccountActions.login(newUsername, password);
 
-		setTimeout(()=>{
-			window.location.reload();
-		}, 500);
-
 		const remoteRes = await fetch(
 			'https://homebrewery.naturalcrit.com/api/user/rename',
 			{
@@ -74,7 +70,10 @@ const AccountActions = {
 		);
 
 		if (!remoteRes.ok) throw await remoteRes.text();
-		return remoteRes.json();
+
+		const result = await remoteRes.json();
+		window.location.reload();
+		return result;
 	},
 
 	createSession(token) {
@@ -84,7 +83,7 @@ const AccountActions = {
 
 	removeSession() {
 		const domain = window.domain === '.local.naturalcrit.com' ? 'localhost' : window.domain;
-		document.cookie = `nc_session=; expires=Thu, 01 Jan 1970 00:00:01 GMT; samesite=lax; domain=${domain}`;
+		document.cookie = `nc_session=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/; samesite=lax; domain=${domain}`;
 	},
 };
 
