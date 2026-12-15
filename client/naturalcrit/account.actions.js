@@ -1,10 +1,10 @@
 
 const AccountActions = {
-	async login(user, pass) {
-		const res = await fetch('/login', {
+	async authenticate(endpoint, data) {
+		const res = await fetch(endpoint, {
 			method  : 'POST',
 			headers : { 'Content-Type': 'application/json' },
-			body    : JSON.stringify({ user, pass })
+			body    : JSON.stringify(data)
 		});
 
 		const body = await res.json();
@@ -12,34 +12,18 @@ const AccountActions = {
 
 		AccountActions.createSession(body);
 		return body;
+	},
+	
+	async login(user, pass) {
+		return AccountActions.authenticate('/login', { user, pass });
 	},
 
 	async signup(user, pass) {
-		const res = await fetch('/signup', {
-			method  : 'POST',
-			headers : { 'Content-Type': 'application/json' },
-			body    : JSON.stringify({ user, pass })
-		});
-
-		const body = await res.json();
-		if (!res.ok) throw body;
-
-		AccountActions.createSession(body);
-		return body;
+		return AccountActions.authenticate('/signup', {user, pass });
 	},
 
 	async linkGoogle(username, pass, user) {
-		const res = await fetch('/link', {
-			method  : 'POST',
-			headers : { 'Content-Type': 'application/json' },
-			body    : JSON.stringify({ username, pass, user })
-		});
-
-		const body = await res.json();
-		if (!res.ok) throw body;
-
-		AccountActions.createSession(body);
-		return body;
+		return AccountActions.authenticate('/link', { username, pass, user });
 	},
 
 	validateUsername(username) {
@@ -59,43 +43,38 @@ const AccountActions = {
 	async rename(username, newUsername, password) {
 		console.log('attempting rename');
 
-		try {
-			await AccountActions.login(username, password);
+		await AccountActions.login(username, password);
 
-			const res = await fetch('/rename', {
-				method  : 'PUT',
-				headers : { 'Content-Type': 'application/json' },
-				body    : JSON.stringify({ username, newUsername })
-			});
+		const res = await fetch('/rename', {
+			method  : 'PUT',
+			headers : { 'Content-Type': 'application/json' },
+			body    : JSON.stringify({ username, newUsername })
+		});
 
-			if (!res.ok) throw await res.text();
+		if (!res.ok) throw await res.text();
 
-			console.log('correctly renamed, now relogging');
+		console.log('correctly renamed, now relogging');
 
-			AccountActions.removeSession();
+		AccountActions.removeSession();
 
-			await AccountActions.login(newUsername, password);
+		await AccountActions.login(newUsername, password);
 
-			setTimeout(()=>{
-				window.location.reload();
-			}, 500);
+		setTimeout(()=>{
+			window.location.reload();
+		}, 500);
 
-			const remoteRes = await fetch(
-				'https://homebrewery.naturalcrit.com/api/user/rename',
-				{
-					method      : 'PUT',
-					credentials : 'include',
-					headers     : { 'Content-Type': 'application/json' },
-					body        : JSON.stringify({ username, newUsername })
-				}
-			);
+		const remoteRes = await fetch(
+			'https://homebrewery.naturalcrit.com/api/user/rename',
+			{
+				method      : 'PUT',
+				credentials : 'include',
+				headers     : { 'Content-Type': 'application/json' },
+				body        : JSON.stringify({ username, newUsername })
+			}
+		);
 
-			if (!remoteRes.ok) throw await remoteRes.text();
-
-			return remoteRes.json();
-		} catch (err) {
-			return Promise.reject(err);
-		}
+		if (!remoteRes.ok) throw await remoteRes.text();
+		return remoteRes.json();
 	},
 
 	createSession(token) {
