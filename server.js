@@ -12,7 +12,6 @@ import { fileURLToPath } from 'url';
 
 import './server/passport_setup.js';
 
-import authRoutes from './server/auth_routes.js';
 import accountApiRouter from './server/account.api.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -47,8 +46,6 @@ async function start() {
 	});
 
 	app.use(accountApiRouter);
-
-	app.use('/auth', authRoutes);
 
 	app.all('/homebrew/{*path}', (req, res)=>{
 		return res.redirect(302, `https://homebrewery.naturalcrit.com${req.url.replace('/homebrew', '')}`);
