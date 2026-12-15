@@ -50,17 +50,13 @@ const LoginPage = ({ redirect = '', user = null })=>{
 	};
 
 	const linkGoogle = ()=>{
-		if (user) {
-			if (
-				!confirm(
-					`You are currently logged in as ${user.username}. ` +
-						`Do you want to link this user to a Google account? ` +
-						`This will allow you to access the Homebrewery with your ` +
-						`Google account and back up your files to Google Drive.`,
-				)
-			)
-				return;
-		}
+		if (user && !confirm(
+			`You are currently logged in as ${user.username}. ` +
+			`Do you want to link this user to a Google account? ` +
+			`This will allow you to access the Homebrewery with your ` +
+			`Google account and back up your files to Google Drive.`,
+		)) return;
+		
 		window.location.href = '/auth/google';
 	};
 
