@@ -2,24 +2,11 @@
 import passport from 'passport';
 import './passport_setup.js';
 import token from './token.js';
-import AccountModel from './account.model.js';
 
 import express from 'express';
 const router = express.Router();
 
 // TODO: MERGE from ACCOUNT.API.JS then probably rename ACCOUNT.API.JS
-
-router.post('/login', async (req, res)=>{
-	const { user, pass } = req.body;
-	const jwt = await AccountModel.login(user, pass)
-		.catch((err)=>res.status(err.status || 500).json(err));
-	if (jwt)
-		res.json(jwt);
-});
-
-router.get('/login', (req, res)=>{
-	res.render('login');
-});
 
 // Google authentication route
 router.get('/google',
