@@ -42,6 +42,13 @@ const LoginPage = ({ redirect = '', user = null })=>{
 		redirectTo();
 	};
 
+	const handleLogout = (e)=>{
+		if (!confirm('Are you sure you want to log out?')) return;
+		e.preventDefault();
+		AccountActions.removeSession();
+		window.location.href = '/';
+	};
+
 	const linkGoogle = ()=>{
 		if (user) {
 			if (
@@ -54,9 +61,6 @@ const LoginPage = ({ redirect = '', user = null })=>{
 			)
 				return;
 		}
-
-		setProcessing(true);
-		setErrors(null);
 		window.location.href = '/auth/google';
 	};
 
@@ -83,7 +87,7 @@ const LoginPage = ({ redirect = '', user = null })=>{
 			return (
 				<small>
 					You are logged in as {user.username}.{' '}
-					<a href='#' onClick={()=>(window.location = '/logout')}>
+					<a href='#' onClick={handleLogout}>
 						logout.
 					</a>
 				</small>
@@ -92,7 +96,7 @@ const LoginPage = ({ redirect = '', user = null })=>{
 			return (
 				<small>
 					You are logged in via Google as {user.username}.{' '}
-					<a href='#' onClick={()=>(window.location = '/logout')}>
+					<a href='#' onClick={handleLogout}>
 						logout.
 					</a>
 				</small>
