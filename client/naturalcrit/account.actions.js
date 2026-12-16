@@ -1,5 +1,10 @@
 import request from 'superagent';
 
+const HBAPIBase =
+	window.domain === 'localhost'
+		? 'http://localhost:8000'
+		: 'https://homebrewery.naturalcrit.com'
+
 const AccountActions = {
 	async authenticate(endpoint, data) {
 		const res = await fetch(endpoint, {
@@ -60,8 +65,7 @@ const AccountActions = {
 
 		await AccountActions.login(newUsername, password);
 
-		const remoteRes = await fetch(
-			'https://homebrewery.naturalcrit.com/api/user/rename',
+		const remoteRes = await fetch(`${HBAPIBase}/api/user/rename`,
 			{
 				method      : 'PUT',
 				credentials : 'include',
@@ -82,7 +86,7 @@ const AccountActions = {
 		return AccountActions.login(username, password)
 			.then(() =>
 				request
-					.del('https://homebrewery.naturalcrit.com/api/user/delete')
+					.del(`${HBAPIBase}/api/user/delete`)
 					.withCredentials()
 					.send({ username })
 					.then(() =>
